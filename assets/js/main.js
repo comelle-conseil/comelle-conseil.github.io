@@ -11,7 +11,8 @@
   'use strict';
 
   const CONTACT_EMAIL = 'info.comelle@gmail.com';
-  const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+  const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+  const WEB3FORMS_ACCESS_KEY = '26e9be32-5e67-407f-8cf1-e0fb9774916d';
 
   const SUBJECT_OBJECT_MAP = {
     'Pack Boost Visibilité Express - 490 €': "Demande d'information : Pack Boost Visibilité Express (490 €)",
@@ -425,22 +426,24 @@
       if (submitBtnLabel) submitBtnLabel.textContent = 'Envoi en cours…';
 
       try {
-        const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        const response = await fetch(WEB3FORMS_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json'
           },
           body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: emailSubject,
+            from_name: "Site Com'elle",
+            replyto: payload.email,
             'Nom / Entreprise': payload.name,
             email: payload.email,
             'Téléphone': payload.phone || 'Non renseigné',
             Sujet: payload.subject,
             Objet: emailSubject,
             Message: payload.message,
-            _subject: emailSubject,
-            _template: 'table',
-            _captcha: 'false'
+            botcheck: ''
           })
         });
 
@@ -451,12 +454,10 @@
           data = null;
         }
 
-        const isDelivered =
-          response.ok &&
-          (!data || data.success === true || data.success === 'true');
+        const isDelivered = response.ok && Boolean(data && data.success === true);
 
         if (!isDelivered) {
-          throw new Error('FormSubmit delivery failed');
+          throw new Error((data && data.message) || 'Web3Forms delivery failed');
         }
 
         lastSubmissionSucceeded = true;
