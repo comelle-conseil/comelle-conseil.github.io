@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#F9F7F4"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#E5DFD5" stroke-width="1.5"/>
+  <!-- Geometric C (top-left) + underline bar -->
+  <path d="M 27.6 15.6 A 8.4 8.4 0 1 0 27.6 26.8" fill="none" stroke="#18181B" stroke-width="4" stroke-linecap="butt"/>
+  <rect x="11" y="34" width="18" height="3.8" fill="#18181B"/>
+  <!-- Overline bar + Geometric E (bottom-right) -->
+  <rect x="35" y="25.2" width="18" height="3.8" fill="#C86D51"/>
+  <path d="M 35 33 H 52 V 36.6 H 39 V 40.5 H 49.5 V 44.1 H 39 V 48.2 H 52 V 51.8 H 35 Z" fill="#18181B"/>
+</svg>
