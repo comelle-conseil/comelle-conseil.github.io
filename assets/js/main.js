@@ -11,8 +11,8 @@
   'use strict';
 
   const CONTACT_EMAIL = 'info.comelle@gmail.com';
-  const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
-  const WEB3FORMS_ACCESS_KEY = '26e9be32-5e67-407f-8cf1-e0fb9774916d';
+  const APPS_SCRIPT_ENDPOINT =
+    'https://script.google.com/macros/s/AKfycby_2mUHNbnlfaB9u1vE6kFIBVDt57L8r8mnJs6tjKhaH-tu_ezUGBXup-ZeLHqpygjKQg/exec';
 
   const SUBJECT_OBJECT_MAP = {
     'Pack Boost Visibilité Express - 490 €': "Demande d'information : Pack Boost Visibilité Express (490 €)",
@@ -356,7 +356,7 @@
         const strongEmail = document.createElement('strong');
         strongEmail.textContent = CONTACT_EMAIL;
         const text2 = document.createTextNode(
-          '. Mélanie vous répond sous 24 à 48h ouvrées.'
+          ' et un email de confirmation vient de vous être envoyé. Mélanie vous répond sous 24 à 48h ouvrées.'
         );
         formSuccessSummary.append(text1, strongEmail, text2);
       } else {
@@ -426,23 +426,19 @@
       if (submitBtnLabel) submitBtnLabel.textContent = 'Envoi en cours…';
 
       try {
-        const response = await fetch(WEB3FORMS_ENDPOINT, {
+        // Content-Type text/plain évite le preflight CORS OPTIONS sur Google Apps Script
+        const response = await fetch(APPS_SCRIPT_ENDPOINT, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
+            'Content-Type': 'text/plain;charset=utf-8'
           },
           body: JSON.stringify({
-            access_key: WEB3FORMS_ACCESS_KEY,
-            subject: emailSubject,
-            from_name: "Site Com'elle",
-            replyto: payload.email,
-            'Nom / Entreprise': payload.name,
+            name: payload.name,
             email: payload.email,
-            'Téléphone': payload.phone || 'Non renseigné',
-            Sujet: payload.subject,
-            Objet: emailSubject,
-            Message: payload.message,
+            phone: payload.phone || 'Non renseigné',
+            subject: payload.subject,
+            objectLine: emailSubject,
+            message: payload.message,
             botcheck: ''
           })
         });
@@ -457,7 +453,7 @@
         const isDelivered = response.ok && Boolean(data && data.success === true);
 
         if (!isDelivered) {
-          throw new Error((data && data.message) || 'Web3Forms delivery failed');
+          throw new Error((data && data.message) || 'Apps Script delivery failed');
         }
 
         lastSubmissionSucceeded = true;
